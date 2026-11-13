@@ -5,7 +5,6 @@
 
 import * as content from './content.js';
 import { el, clear, getJson, glideTo } from './dom.js';
-import { toRoman } from './roman.js';
 import { mountDrill, mountNameBuilder, mountReadings, mountGlosses, mountDio } from './latin.js';
 
 const read = (key) => key.split('.').reduce((o, k) => o?.[k], content);
@@ -31,9 +30,8 @@ const scenesBox = document.querySelector('.scenes');
 const sceneCards = content.keyScenes.map((s, i) => el('article', { class: 'scene', 'aria-hidden': 'true' },
   el('div', { class: 'scene__img' }, el('img', { src: s.image, alt: s.title, loading: 'lazy' })),
   el('div', { class: 'scene__text' },
-    el('p', { class: 'scene__num' }, `Scene ${toRoman(s.scene)}`),
+    el('p', { class: 'scene__num' }, `Scene ${s.scene}`),
     el('h2', { class: 'scene__title' }, s.title),
-    el('p', { class: 'scene__latin', lang: 'la' }, s.latin),
     el('p', { class: 'scene__body' }, s.text),
     el('button', { type: 'button', class: 'button scene__next' },
       i < content.keyScenes.length - 1 ? 'Next scene' : 'On to the inscription',
@@ -66,9 +64,9 @@ function onScene(update) {
   const g = update.gauge;
   if (g) {
     gauge.fill.style.height = `${g.feet}%`;
-    if (g.feet !== last.feet) gauge.feet.textContent = toRoman(g.feet) || '0';
-    if (g.turn !== last.turn) gauge.turn.textContent = toRoman(g.turn);
-    if (g.scene !== last.scene) gauge.scene.textContent = toRoman(g.scene);
+    if (g.feet !== last.feet) gauge.feet.textContent = String(g.feet);
+    if (g.turn !== last.turn) gauge.turn.textContent = String(g.turn);
+    if (g.scene !== last.scene) gauge.scene.textContent = String(g.scene);
     last = g;
   }
 }
@@ -230,7 +228,7 @@ for (const type of ['wheel', 'touchstart', 'keydown']) {
   for (const c of Array.isArray(credits) ? credits : credits.files || []) {
     box.appendChild(el('p', {},
       c.sourceUrl ? el('a', { href: c.sourceUrl, rel: 'noopener' }, c.title || c.file) : c.title || c.file,
-      ` — ${c.author || 'unknown'}${c.license ? ', ' : ''}`,
+      `, ${c.author || 'unknown'}${c.license ? ', ' : ''}`,
       c.licenseUrl ? el('a', { href: c.licenseUrl, rel: 'noopener license' }, c.license) : c.license || ''));
   }
   box.appendChild(el('p', {}, 'Map data: Natural Earth (public domain); Tiber © OpenStreetMap contributors (ODbL); frontiers drawn for this site. ',

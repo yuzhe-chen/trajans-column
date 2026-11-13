@@ -14,7 +14,7 @@ function legendBlock(side, face) {
     el('p', { class: 'legend__carved', lang: 'la' }, face.legend),
     face.expanded ? el('p', { class: 'legend__expanded' }, ...expandedNodes(face.expanded)) : '',
     face.english ? el('p', { class: 'legend__english' }, face.english) : '',
-    face.gloss?.length ? el('p', { class: 'legend__gloss' }, face.gloss.map(([t, m]) => `${t}: ${m}`).join(' · ')) : '');
+    face.gloss?.length ? el('p', { class: 'legend__gloss' }, face.gloss.map(([t, m]) => `${t}: ${m}`).join('; ')) : '');
 }
 
 function faceFigure(side, face) {
@@ -25,10 +25,11 @@ function faceFigure(side, face) {
     el('figcaption', {}, side));
   fig.addEventListener('pointermove', (event) => {
     const r = fig.getBoundingClientRect();
-    const fx = (event.clientX - r.left) / r.width, fy = (event.clientY - r.top) / r.height;
+    // The figure is the coin plus its caption; the coin is the square on top.
+    const fx = (event.clientX - r.left) / r.width, fy = Math.min(1, (event.clientY - r.top) / r.width);
     const z = 2.6;
     zoom.style.backgroundImage = `url("${face.image}")`;
-    zoom.style.backgroundSize = `${r.width * 1.12 * z}px ${r.height * 1.12 * z}px`;
+    zoom.style.backgroundSize = `${r.width * 1.12 * z}px ${r.width * 1.12 * z}px`;
     zoom.style.backgroundPosition = `${fx * 100}% ${fy * 100}%`;
   });
   return fig;
@@ -48,7 +49,7 @@ export function mountGallery(section, { coins }) {
         faceFigure('Reverse', coin.reverse)),
       el('div', { class: 'coin-slide__text' },
         el('h3', { class: 'coin-slide__name' }, coin.name),
-        el('p', { class: 'coin-slide__meta' }, [coin.metal, coin.date, coin.ref].filter(Boolean).join(' · ')),
+        el('p', { class: 'coin-slide__meta' }, [coin.metal, coin.date, coin.ref].filter(Boolean).join(', ')),
         coin.about ? el('p', { class: 'coin-slide__about' }, coin.about) : '',
         legendBlock('Obverse', coin.obverse),
         legendBlock('Reverse', coin.reverse))));

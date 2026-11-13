@@ -9,7 +9,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/site.css">
   <script type="importmap">
     {
@@ -95,9 +95,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <img class="hero__img" src="assets/misc/column-photo.jpg" alt="Trajan's Column at sunset above the ruins of Trajan's Forum, with the Vittoriano behind" fetchpriority="high">
       <div class="hero__card">
-        <p class="chip" data-content="site.dedicated"></p>
         <h1 id="hero-title" data-content="site.title"></h1>
-        <p class="hero__latin" lang="la" data-content="site.latin"></p>
         <p class="hero__intro" data-content="site.intro"></p>
         <button type="button" class="button tour"><span class="play" aria-hidden="true"></span>Play the tour</button>
       </div>
@@ -122,13 +120,13 @@
     <section class="ascent" id="ascent" aria-label="The frieze, from the base to the top">
       <div class="ascent__stage">
         <canvas class="ascent__canvas" aria-hidden="true"></canvas>
-        <div class="ascent__loading" role="status">Raising the column…</div>
+        <div class="ascent__loading" role="status">Loading the frieze</div>
         <aside class="gauge" aria-hidden="true">
           <div class="gauge__rule"><div class="gauge__fill"></div></div>
           <dl class="gauge__read">
-            <div><dt>Altitudo</dt><dd class="gauge__feet">0</dd><dd class="gauge__unit">Roman feet</dd></div>
-            <div><dt>Spira</dt><dd class="gauge__turn">I</dd><dd class="gauge__unit">turn, of XXIII</dd></div>
-            <div><dt>Scaena</dt><dd class="gauge__scene">I</dd><dd class="gauge__unit">scene, of CLV</dd></div>
+            <div><dt>Height</dt><dd class="gauge__feet">0</dd><dd class="gauge__unit">Roman feet, of 100</dd></div>
+            <div><dt>Turn</dt><dd class="gauge__turn">1</dd><dd class="gauge__unit">of 23</dd></div>
+            <div><dt>Scene</dt><dd class="gauge__scene">1</dd><dd class="gauge__unit">of 155</dd></div>
           </dl>
         </aside>
         <div class="scenes" aria-live="polite"></div>
@@ -140,14 +138,13 @@
       <div class="station__stage">
         <div class="station__head">
           <h2 id="inscription-title">Read the stone</h2>
-          <p class="eyebrow">The dedication on the base · <span data-content="inscription.ref"></span></p>
+          <p class="eyebrow">The dedication on the base, <span data-content="inscription.ref"></span></p>
         </div>
         <div class="station__art">
           <img class="station__img" src="assets/misc/inscription.jpg" alt="The dedicatory inscription on the pedestal of Trajan's Column" draggable="false">
           <div class="station__hl" aria-hidden="true"></div>
           <div class="lens" aria-hidden="true">
             <div class="lens__glass"><div class="lens__image"></div></div>
-            <div class="lens__handle"></div>
           </div>
         </div>
         <div class="station__panel">
@@ -179,7 +176,6 @@
         <div class="emperor__sticky"><img src="assets/misc/bust.jpg" alt="Marble statue of the emperor Trajan in armour" loading="lazy"></div>
       </div>
       <div class="emperor__text">
-        <p class="eyebrow" lang="la">Optimus Princeps</p>
         <h2 id="emperor-title" data-content="emperor.name"></h2>
         <dl class="rows" data-facts="emperor.facts"></dl>
         <div class="prose" data-list="emperor.text"></div>
@@ -206,7 +202,6 @@
       </div>
       <div class="feature">
         <div class="feature__panel">
-          <p class="feature__kicker" lang="la" data-content="bridge.latin"></p>
           <p class="feature__lead" data-content="bridge.lead"></p>
           <dl class="feature__facts" data-facts="bridge.facts"></dl>
         </div>

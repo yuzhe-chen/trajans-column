@@ -8,7 +8,8 @@
       "**/.*",
       "**/node_modules/**",
       "scripts/**",
-      "README.md"
+      "README.md",
+      "DESIGN.md"
     ],
     "headers": [
       {

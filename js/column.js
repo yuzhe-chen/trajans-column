@@ -116,7 +116,8 @@ const fragment = /* glsl */ `
       float inside = smoothstep(uHi.x - 60.0, uHi.x, x) * (1.0 - smoothstep(uHi.y, uHi.y + 60.0, x));
       albedo *= 1.0 - uHiAmt * 0.6 * (1.0 - inside);
     } else {
-      albedo = STONE;
+      // Plain stone past the ends of the frieze, at the frieze's own average tone.
+      albedo = MARBLE * 0.6;
       albedo *= 1.0 - uHiAmt * 0.6;
     }
 
@@ -224,11 +225,10 @@ function sceneLocator(meta) {
 /**
  * Scroll progress (0..1) -> what the camera is doing.
  *
- * The first and last few percent pull back to show the whole column. Between,
- * the strip is read at an even pace except at key scenes, where it holds.
+ * The strip is read at an even pace except at key scenes, where it holds.
  */
 function buildTimeline(keyX, perTurn, length) {
-  const INTRO = 0.09, OUTRO = 0.1, HOLD = 0.045;
+  const INTRO = 0.02, OUTRO = 0.02, HOLD = 0.045;
   const start = INTRO, end = 1 - OUTRO;
   const holds = keyX.length * HOLD;
   const moving = end - start - holds;
@@ -320,20 +320,13 @@ export async function mountColumn({ stage, canvas, keyScenes, onScene, onReady }
   const shaftMat = new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms });
   // The shader reads object-space height from 0 at the foot of the shaft, so
   // the geometry itself is lifted rather than the mesh.
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, shaftH, 256, 1, true), shaftMat);
+  // The view stays on the shaft, which is the real frieze. The pedestal,
+  // capital and statue are not modelled (see DESIGN.md); the cylinder simply
+  // runs on as plain stone past both ends, so the frame never shows a cut.
+  const OVERRUN = band * 6;
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, shaftH + OVERRUN * 2, 256, 1, true), shaftMat);
   shaft.geometry.translate(0, shaftH / 2, 0);
   column.add(shaft);
-
-  // Pedestal, wreath, capital, railing and statue: see ornament.js.
-  const { buildOrnament } = await import('./ornament.js');
-  column.add(await buildOrnament({ radius, band, shaftH }));
-
-  scene.add(new THREE.AmbientLight(0xffffff, 0.35));
-  const key = new THREE.DirectionalLight(0xfff1dc, 2.2);
-  key.position.set(-6, 8, 7);
-  const fill = new THREE.DirectionalLight(0xbfd0ff, 0.5);
-  fill.position.set(8, 2, 4);
-  scene.add(key, fill);
 
   // Key scenes, in strip px.
   const locate = sceneLocator(meta);
@@ -382,34 +375,13 @@ export async function mountColumn({ stage, canvas, keyScenes, onScene, onReady }
     // Turn the column so the point being read faces the camera.
     column.rotation.y = 2 * Math.PI * (0.75 - q);
 
-    // Where the camera looks. Most of the climb follows the band; at the two
-    // ends it stops to look at the pedestal and at the capital and statue,
-    // and pulls right back to show the whole column.
+    // Where the camera looks: it follows the band being read, seven bands to
+    // a screen, and stops short of both ends so the frieze fills the frame.
     const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
     const fit = (h) => h / (2 * Math.tan(halfFov));
-    const D = radius * 2;
-    const views = {
-      read: { y: readY, dist: fit(band * 7) + radius, lift: -band * 0.8 },
-      full: { y: shaftH * 0.5, dist: fit(shaftH + band * 15) * 1.06 + radius, lift: 0 },
-      base: { y: -band * 1.2 - D * 0.55, dist: fit(D * 1.25 + band * 4.5) + D, lift: band * 0.6 },
-      top: { y: shaftH + band * 3.8, dist: fit(band * 11.5) + D, lift: -band * 1.2 },
-    };
-    const I = timeline.INTRO, O = 1 - timeline.OUTRO;
-    // [progress, view] keyframes; between two, the camera eases.
-    const keys = [
-      [0, 'full'], [I * 0.38, 'base'], [I * 0.72, 'base'], [I, 'read'],
-      [O, 'read'], [O + (1 - O) * 0.3, 'top'], [O + (1 - O) * 0.6, 'top'], [1, 'full'],
-    ];
-    let view = views.read;
-    if (p < I || p > O) {
-      let k = 1;
-      while (k < keys.length - 1 && p > keys[k][0]) k += 1;
-      const [p0, v0] = keys[k - 1], [p1, v1] = keys[k];
-      const f = smooth((p - p0) / Math.max(1e-6, p1 - p0));
-      const A = views[v0], B = views[v1];
-      view = { y: A.y + (B.y - A.y) * f, dist: A.dist + (B.dist - A.dist) * f, lift: A.lift + (B.lift - A.lift) * f };
-    }
-    const focusY = view.y, dist = view.dist;
+    const view = { dist: fit(band * 7) + radius, lift: -band * 0.8 };
+    const focusY = Math.min(shaftH - band * 3, Math.max(band * 3, readY));
+    const dist = view.dist;
 
     // On a wide screen the column sits left of centre.
     const viewW = 2 * dist * Math.tan(halfFov) * camera.aspect;

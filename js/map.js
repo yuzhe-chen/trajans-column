@@ -17,13 +17,13 @@ const ROME = [12.4853, 41.8946];
 const ROMAN_MILE_KM = 1.48;
 
 const SEAS = [
-  { name: 'Mare Internum', lon: 18.5, lat: 34.6 },
-  { name: 'Pontus Euxinus', lon: 34.5, lat: 43.2 },
-  { name: 'Oceanus Atlanticus', lon: -12.5, lat: 42, vertical: true },
-  { name: 'Mare Rubrum', lon: 38.2, lat: 21.5, vertical: true },
-  { name: 'Sinus Persicus', lon: 51.2, lat: 27.4 },
-  { name: 'Mare Caspium', lon: 51, lat: 42, vertical: true },
-  { name: 'Oceanus Germanicus', lon: 3.5, lat: 55.2 },
+  { name: 'Mediterranean Sea', lon: 18.5, lat: 34.6 },
+  { name: 'Black Sea', lon: 34.5, lat: 43.2 },
+  { name: 'Atlantic Ocean', lon: -12.5, lat: 42, vertical: true },
+  { name: 'Red Sea', lon: 38.2, lat: 21.5, vertical: true },
+  { name: 'Persian Gulf', lon: 51.2, lat: 27.4 },
+  { name: 'Caspian Sea', lon: 51, lat: 42, vertical: true },
+  { name: 'North Sea', lon: 3.5, lat: 55.2 },
 ];
 
 /** Small line drawings for each kind of work, in a 16-unit box. */
@@ -79,21 +79,13 @@ export async function mountMap(root) {
   const projection = d3.geoConicConformal().parallels([30, 48]).rotate([-20, 0]).fitExtent([[0, 0], [W, H]], frame);
   const path = d3.geoPath(projection);
 
-  // ── definitions: sea light, coastal glow, grain, hatch ──
+  // ── definitions: the hatch for land given up ──
   const defs = svg.append('defs');
-  const sea = defs.append('radialGradient').attr('id', 'seaGrad').attr('cx', '45%').attr('cy', '55%').attr('r', '75%');
-  sea.append('stop').attr('offset', '0%').attr('stop-color', '#0f1a24');
-  sea.append('stop').attr('offset', '100%').attr('stop-color', '#05080b');
-  defs.append('filter').attr('id', 'blur').attr('x', '-5%').attr('y', '-5%').attr('width', '110%').attr('height', '110%')
-    .append('feGaussianBlur').attr('stdDeviation', 4);
-  const grain = defs.append('filter').attr('id', 'grain').attr('x', 0).attr('y', 0).attr('width', '100%').attr('height', '100%');
-  grain.append('feTurbulence').attr('type', 'fractalNoise').attr('baseFrequency', 0.9).attr('numOctaves', 2).attr('seed', 4).attr('result', 'n');
-  grain.append('feColorMatrix').attr('type', 'matrix').attr('values', '0 0 0 0 1  0 0 0 0 0.95  0 0 0 0 0.85  0 0 0 0.09 0');
   defs.append('pattern').attr('id', 'lost').attr('width', 7).attr('height', 7)
     .attr('patternUnits', 'userSpaceOnUse').attr('patternTransform', 'rotate(45)')
     .call((p) => {
-      p.append('rect').attr('width', 7).attr('height', 7).attr('fill', '#2a2721');
-      p.append('line').attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 7).attr('stroke', '#7b705c').attr('stroke-width', 2.2);
+      p.append('rect').attr('width', 7).attr('height', 7).attr('fill', '#2a2a2a');
+      p.append('line').attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 7).attr('stroke', '#777').attr('stroke-width', 2.2);
     });
   defs.append('clipPath').attr('id', 'land-clip').append('path').attr('d', path(landGeo));
 
@@ -101,9 +93,8 @@ export async function mountMap(root) {
   const romeLayer = svg.append('g').attr('display', 'none');
   const romeInner = romeLayer.append('g');
 
-  world.append('rect').attr('x', -W).attr('y', -H).attr('width', W * 3).attr('height', H * 3).attr('fill', 'url(#seaGrad)');
+  world.append('rect').attr('x', -W).attr('y', -H).attr('width', W * 3).attr('height', H * 3).attr('fill', '#000');
   world.append('path').attr('class', 'graticule').attr('d', path(d3.geoGraticule().step([10, 10])()));
-  world.append('path').attr('class', 'coast-glow').attr('d', path(landGeo));
   world.append('path').attr('class', 'land').attr('d', path(landGeo)).attr('vector-effect', 'non-scaling-stroke');
 
   const clipped = world.append('g').attr('clip-path', 'url(#land-clip)');
@@ -112,7 +103,7 @@ export async function mountMap(root) {
     .attr('class', 'gain is-hidden').attr('d', path).attr('vector-effect', 'non-scaling-stroke')
     .on('click', (event, d) => showCard({
       name: d.properties.name, latin: d.properties.latin,
-      meta: `Added AD ${d.properties.year}${d.properties.approximate ? ' · borders approximate' : ''}`,
+      meta: `Added AD ${d.properties.year}${d.properties.approximate ? ', borders approximate' : ''}`,
       text: d.properties.note,
     }));
   const lossPaths = clipped.selectAll('path.loss').data(losses).join('path')
@@ -121,8 +112,6 @@ export async function mountMap(root) {
       name: d.properties.name, latin: d.properties.latin,
       meta: `Given up c. AD ${d.properties.year}`, text: d.properties.note,
     }));
-  // Grain over the land only, for a printed-map feel.
-  clipped.append('rect').attr('class', 'land-tex').attr('x', 0).attr('y', 0).attr('width', W).attr('height', H).attr('filter', 'url(#grain)');
 
   if (riverGeo) world.append('path').attr('class', 'river').attr('d', path(riverGeo)).attr('vector-effect', 'non-scaling-stroke');
 
@@ -137,7 +126,7 @@ export async function mountMap(root) {
   const gainLabels = labels.selectAll('text.gain-label').data(gains).join('text')
     .attr('class', 'label gain-label').attr('text-anchor', 'middle').attr('opacity', 0)
     .attr('transform', (d) => `translate(${path.centroid(d)})`)
-    .text((d) => (d.properties.latin || d.properties.name).toUpperCase());
+    .text((d) => d.properties.name);
 
   // ── pins: everything in Rome becomes one pin ──
   const inRome = (d) => Math.abs(d.lon - ROME[0]) < 0.08 && Math.abs(d.lat - ROME[1]) < 0.06;
@@ -169,7 +158,7 @@ export async function mountMap(root) {
     .attr('transform', (d) => `scale(${d.isRome ? 1 : 0.85})`)
     .style('fill', (d) => (d.isRome ? '#000' : null));
   pinInner.append('text').attr('class', 'name').attr('x', 15).attr('y', 4)
-    .text((d) => (d.isRome ? `Rome · ${romeWorks.length} works` : d.name));
+    .text((d) => (d.isRome ? `Rome, ${romeWorks.length} works` : d.name));
   // Rome and the bridge are always labelled.
   pinInner.filter((d) => d.isRome || d.id === 'trajans-bridge').select('.name').style('opacity', 1);
 
@@ -179,7 +168,7 @@ export async function mountMap(root) {
       id: d.id,
       name: d.name,
       latin: d.latin,
-      meta: [d.years && `AD ${d.years}`, d.place, d.architect].filter(Boolean).join(' · '),
+      meta: [d.years && `AD ${d.years}`, d.place, d.architect].filter(Boolean).join(', '),
       text: d.summary,
     });
   }
@@ -220,8 +209,8 @@ export async function mountMap(root) {
       marker.attr('data-k', k);
       marker.select('.pulse').attr('stroke-width', 2 / k).attr('r', 14 / k);
       marker.select('.dot').attr('r', 3 / k);
-      labels.selectAll('.label--sea').style('font-size', `${15 / Math.sqrt(k)}px`);
-      labels.selectAll('.gain-label').style('font-size', `${10.5 / Math.sqrt(k)}px`);
+      labels.selectAll('.label--sea').style('font-size', `${12 / Math.sqrt(k)}px`);
+      labels.selectAll('.gain-label').style('font-size', `${11 / Math.sqrt(k)}px`);
       svg.classed('is-close', k >= 3);
       drawScale();
     });
@@ -241,7 +230,7 @@ export async function mountMap(root) {
     scalebar.append('line').attr('x1', 0).attr('x2', len).attr('y1', 0).attr('y2', 0);
     scalebar.append('line').attr('x1', 0).attr('x2', 0).attr('y1', -5).attr('y2', 5);
     scalebar.append('line').attr('x1', len).attr('x2', len).attr('y1', -5).attr('y2', 5);
-    scalebar.append('text').attr('x', 0).attr('y', -10).text(`${miles} Roman miles · ${Math.round(miles * ROMAN_MILE_KM)} km`);
+    scalebar.append('text').attr('x', 0).attr('y', -10).text(`${miles} Roman miles (${Math.round(miles * ROMAN_MILE_KM)} km)`);
   }
   drawScale();
 
@@ -298,22 +287,22 @@ export async function mountMap(root) {
     const pts = { type: 'MultiPoint', coordinates: [...rome.monuments.map((m) => [m.lon, m.lat]), ...(rome.bounds || [])] };
     rp = d3.geoMercator().fitExtent([[140, 90], [W - 140, H - 90]], pts);
     const rpath = d3.geoPath(rp);
-    romeLayer.insert('rect', ':first-child').attr('width', W).attr('height', H).attr('fill', '#14130f');
+    romeLayer.insert('rect', ':first-child').attr('width', W).attr('height', H).attr('fill', '#1e1e1e');
     const wall = asGeo(rome.servianWall ?? rome.wall);
     if (wall) {
-      romeInner.append('path').attr('d', rpath(wall)).attr('fill', '#1d1b17').attr('vector-effect', 'non-scaling-stroke')
-        .attr('stroke', '#6d6556').attr('stroke-width', 2).attr('stroke-dasharray', '7 5');
+      romeInner.append('path').attr('d', rpath(wall)).attr('fill', '#2a2a2a').attr('vector-effect', 'non-scaling-stroke')
+        .attr('stroke', '#777').attr('stroke-width', 2).attr('stroke-dasharray', '7 5');
       romeInner.append('text').attr('class', 'label').attr('text-anchor', 'middle')
         .attr('transform', `translate(${rpath.centroid(wall)[0]},${rpath.bounds(wall)[0][1] - 16})`)
-        .text('MURUS SERVII TULLII');
+        .text('Servian Wall');
     }
     const tiber = asGeo(rome.tiber);
     if (tiber) {
       romeInner.append('path').attr('d', rpath(tiber)).attr('fill', 'none').attr('class', 'tiber')
-        .attr('stroke', '#24445a').attr('stroke-width', 18).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round');
+        .attr('stroke', '#000').attr('stroke-width', 18).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round');
     }
     const island = asGeo(rome.tiberIsland);
-    if (island) romeInner.append('path').attr('d', rpath(island)).attr('fill', '#3a372f');
+    if (island) romeInner.append('path').attr('d', rpath(island)).attr('fill', '#2a2a2a');
 
     const placed = [];
     const offsets = new Map();
@@ -332,14 +321,14 @@ export async function mountMap(root) {
         showCard({ id: d.id, name: d.name, latin: d.latin, meta: d.years ? `AD ${d.years}` : '', text: d.summary });
       });
     rpins.append('line').attr('x1', 0).attr('y1', 0).attr('x2', 14).attr('y2', (d) => offsets.get(d))
-      .attr('stroke', '#8a8378').attr('opacity', (d) => (offsets.get(d) ? 1 : 0));
+      .attr('stroke', '#9b9b9b').attr('opacity', (d) => (offsets.get(d) ? 1 : 0));
     rpins.append('circle').attr('class', 'disc').attr('r', (d) => (d.kind === 'landmark' ? 5 : 9))
-      .style('fill', (d) => (d.kind === 'landmark' ? '#8a8378' : null));
+      .style('fill', (d) => (d.kind === 'landmark' ? '#9b9b9b' : null));
     rpins.append('text').attr('class', 'name').attr('x', 18).attr('y', (d) => offsets.get(d) + 4)
       .style('opacity', 1).style('font-size', '14px').text((d) => d.name);
     romeLayer.append('text').attr('x', W - 18).attr('y', H - 16).attr('text-anchor', 'end')
-      .style('font', '12px "Helvetica Neue", Arial, sans-serif').style('fill', '#8a8378')
-      .text('Tiber © OpenStreetMap contributors · Servian Wall approximate');
+      .style('font', '12px "Helvetica Neue", Arial, sans-serif').style('fill', '#9b9b9b')
+      .text('Tiber © OpenStreetMap contributors. Servian Wall approximate.');
     const back = romeLayer.append('g').attr('tabindex', 0).attr('role', 'button').style('cursor', 'pointer')
       .attr('transform', `translate(${W - 190},40)`).on('click', () => setView('empire'));
     back.append('rect').attr('width', 170).attr('height', 44).attr('fill', '#fff');

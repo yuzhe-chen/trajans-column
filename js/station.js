@@ -51,7 +51,7 @@ export function mountStation(section, { inscription, boxes }) {
       el('p', { class: 'carved', lang: 'la' }, el('b', {}, String(i + 1)), line.carved),
       el('p', { class: 'expanded' }, ...expandedNodes(line.expanded)),
       el('p', { class: 'english' }, line.english),
-      line.gloss?.length ? el('p', { class: 'gloss-line' }, line.gloss.map(([t, m]) => `${t}: ${m}`).join(' · ')) : '');
+      line.gloss?.length ? el('p', { class: 'gloss-line' }, line.gloss.map(([t, m]) => `${t}: ${m}`).join('; ')) : '');
     li.addEventListener('click', () => scrollToLine(i));
     li.addEventListener('keydown', (e) => { if (e.key === 'Enter') scrollToLine(i); });
     list.appendChild(li);
@@ -64,7 +64,7 @@ export function mountStation(section, { inscription, boxes }) {
     active = i;
     items.forEach((li, j) => li.classList.toggle('is-on', j === i));
     const gloss = lines[i].gloss || [];
-    notes.replaceChildren(...gloss.flatMap(([t, m], k) => [k ? ' · ' : '', el('b', {}, t), `: ${m}`]));
+    notes.replaceChildren(...gloss.flatMap(([t, m], k) => [k ? '; ' : '', el('b', {}, t), `: ${m}`]));
     const b = boxes[i];
     Object.assign(hl.style, {
       left: `${b.x0 * 100}%`, top: `${b.y0 * 100}%`,
@@ -80,7 +80,7 @@ export function mountStation(section, { inscription, boxes }) {
     lens.style.transform = `translate(${x - size / 2}px, ${y - size / 2}px)`;
     lensImage.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
     lensImage.style.backgroundSize = `${r.width * zoom}px ${r.height * zoom}px`;
-    lensImage.style.backgroundPosition = `${size / 2 - x * zoom - 6}px ${size / 2 - y * zoom - 6}px`;
+    lensImage.style.backgroundPosition = `${size / 2 - x * zoom - 1}px ${size / 2 - y * zoom - 1}px`;
   }
   const lineAt = (fx, fy) => boxes.findIndex((b) => fx >= b.x0 - 0.01 && fx <= b.x1 + 0.01 && fy >= b.y0 - 0.02 && fy <= b.y1 + 0.02);
 
@@ -110,6 +110,11 @@ export function mountStation(section, { inscription, boxes }) {
     return Math.min(1, Math.max(0, (stick - rect.top) / Math.max(1, total)));
   }
   function onScroll() {
+    // On a phone nothing sweeps the glass, so it starts on the first line.
+    if (narrow() && !primed && boxes[0]) {
+      const r = art.getBoundingClientRect();
+      if (r.width) aim((boxes[0].x0 + boxes[0].x1) / 2 * r.width, (boxes[0].y0 + boxes[0].y1) / 2 * r.height, true);
+    }
     if (pointer || narrow()) return;
     const p = progress() * lines.length;
     const i = Math.min(lines.length - 1, Math.floor(p));

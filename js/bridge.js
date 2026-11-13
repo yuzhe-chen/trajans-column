@@ -63,7 +63,7 @@ export function mountBridge(section, bridge) {
   g.appendChild(svgEl('line', { class: 'deck', x1: 0, x2: 1200, y1: top, y2: top }));
 
   const readout = svgEl('text', { class: 'readout', x: 0, y: 26 });
-  readout.textContent = `20 piers · ${length.toLocaleString('en')} Roman feet end to end by Dio’s figures (about 1.4 km). The remains show about 1.1 km.`;
+  readout.textContent = `20 piers, ${length.toLocaleString('en')} Roman feet end to end by Dio’s figures (about 1.4 km). The remains show about 1.1 km.`;
   g.appendChild(readout);
   const defaultText = readout.textContent;
 
@@ -78,7 +78,7 @@ export function mountBridge(section, bridge) {
       class: 'pier', x: px, y: top, width: PIER_W * scale, height: PIER_H * scale, tabindex: 0,
       'aria-label': `Pier ${i + 1} of 20`,
     });
-    const say = () => { readout.textContent = `Pier ${i + 1} of 20 · 150 Roman feet high, 60 wide, 170 feet to the next (Dio)`; };
+    const say = () => { readout.textContent = `Pier ${i + 1} of 20: 150 Roman feet high, 60 wide, 170 feet to the next (Dio)`; };
     pier.addEventListener('pointerenter', say);
     pier.addEventListener('focus', say);
     pier.addEventListener('pointerleave', () => { readout.textContent = defaultText; });
