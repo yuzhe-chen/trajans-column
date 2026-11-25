@@ -332,7 +332,7 @@ export async function mountMap(root) {
     const back = romeLayer.append('g').attr('tabindex', 0).attr('role', 'button').style('cursor', 'pointer')
       .attr('transform', `translate(${W - 190},40)`).on('click', () => setView('empire'));
     back.append('rect').attr('width', 170).attr('height', 44).attr('fill', '#fff');
-    back.append('text').attr('x', 20).attr('y', 28).style('font', '500 18px "Helvetica Neue", Arial, sans-serif').style('fill', '#000').text('← The empire');
+    back.append('text').attr('x', 20).attr('y', 28).style('font', '500 18px "Helvetica Neue", Arial, sans-serif').style('fill', '#000').text('Back to the empire');
   }
 
   function setView(next) {

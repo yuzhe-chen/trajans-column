@@ -112,7 +112,7 @@ p { margin: 0 0 1em; }
   padding: 17px 0; border-bottom: 1px solid #3c3c3c;
   font: 500 17px/1.2 var(--sans); text-decoration: none;
 }
-.megamenu a::after { content: ''; width: 20px; height: 20px; flex: none; background: var(--arrow-light) center / 20px no-repeat; }
+/* no arrow on menu links (vibe-code checklist: arrows on every button) */
 .megamenu a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .megamenu__close { display: none; }
 /* Opened from the corner button, the full menu drops over the page. */
@@ -160,7 +160,7 @@ p { margin: 0 0 1em; }
   padding: 16px 20px; border: 0; cursor: pointer;
 }
 .button--block { display: flex; width: 100%; }
-.button__arrow { width: 20px; height: 20px; flex: none; background: var(--arrow-dark) center / 20px no-repeat; }
+.button__arrow { display: none; }
 .button:hover { background: var(--ink-2); }
 
 .card { background: var(--panel); padding: 28px 30px 30px; }

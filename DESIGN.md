@@ -58,3 +58,6 @@ the coins, the photographs), never from styling that signals "Ancient Rome".
 ## Checking
 Screenshot every section at desktop and phone width and compare each one
 against the "Never" list before publishing. Respect reduced-motion settings.
+
+
+2026-11-25: buttons and menu links no longer carry the round arrow, and the map's back button reads "Back to the empire" (the owner's checklist of AI design tells: arrows on every button).
