@@ -486,3 +486,8 @@ export const dio = [
     text: 'Then he came to the ocean itself, and when he had learned its nature and had seen a ship sailing to India, he said: “I should certainly have crossed over to the Indi, too, if I were still young.” For he began to think about the Indi and was curious about their affairs, and he counted Alexander a lucky man.',
   },
 ];
+
+/** Shown in the footer. Image credits are read from assets/credits.json. */
+export const footer = {
+  note: 'A Latin project by Yuzhe (Julian) Chen.',
+};
